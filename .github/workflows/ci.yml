@@ -17,21 +17,25 @@ jobs:
       # antiga (haskell/actions/setup@v2, sem manutenção desde 2023)
       # instalava outro GHC/Cabal e o `cabal update` dela quebrava
       # com "root.json does not have enough signatures" do Hackage.
-      # O projeto só precisa de base + network, e o Ubuntu 24.04 já
-      # traz GHC 9.4.7 com o pacote network pronto — compilar com o
-      # GHC direto não toca no Hackage e não precisa de índice.
+      # O projeto só precisa de base + network, e o Ubuntu já traz
+      # o GHC com o pacote network pronto — compilar com o GHC
+      # direto não toca no Hackage e não precisa de índice.
+      # Usa /usr/bin/ghc (o do apt): a imagem do runner já traz um
+      # GHC do GHCup no PATH que não enxerga o network do apt.
       - name: Instalar GHC
         run: |
           sudo apt-get update
           sudo apt-get install -y ghc libghc-network-dev
-          ghc --version
+          echo "ghc no PATH:"
+          which -a ghc
+          /usr/bin/ghc --version
 
       - name: Build
-        run: ghc --make -isrc -O2 app/Main.hs -o ara322
+        run: /usr/bin/ghc --make -isrc -O2 app/Main.hs -o ara322
 
       - name: Testes
         run: |
-          ghc --make -isrc -O2 test/Main.hs -o test-ara322
+          /usr/bin/ghc --make -isrc -O2 test/Main.hs -o test-ara322
           ./test-ara322
 
       - name: Smoke test (demo)
