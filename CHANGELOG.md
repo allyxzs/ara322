@@ -2,6 +2,10 @@
 
 Todas as mudanças relevantes do projeto, em ordem cronológica inversa.
 
+## 1.0.1 — 2026-12-08
+
+Correção do CI: a action antiga (`haskell/actions/setup@v2`, sem manutenção desde 2023) instalava outro GHC/Cabal e o `cabal update` dela quebrava com `root.json does not have enough signatures signed with the appropriate keys` do Hackage — o mesmo erro acontecia com o cabal 3.8 do apt. O CI novo é direto e simples: instala o GHC 9.4.7 do apt com o pacote `network` pronto e compila com `ghc --make`, sem action de setup, sem cabal e sem tocar no Hackage. Build, 51 testes e smoke test do `demo` validados no Ubuntu 24.04. O `ara322.cabal` continua no projeto e o README passa a documentar o build direto com o GHC.
+
 ## 1.0.0 — 2026-12-08
 
 Primeira versão estável: agente de equações diferenciais ordinárias

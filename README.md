@@ -74,32 +74,32 @@ No Lotka-Volterra, presas e predadores nunca se estabilizam — eles giram para 
 
 ## 📦 Instalação
 
-Requer GHC **9.4.7+** e Cabal **3.8+** (só `base` e `network`, nenhuma dependência externa).
+Requer GHC **9.4.7+** (só `base` e `network`, nenhuma dependência externa). No Ubuntu, o GHC do apt já traz tudo:
 
 ```bash
-sudo apt install ghc cabal-install libghc-network-dev
+sudo apt install ghc libghc-network-dev
 git clone https://github.com/allyxzs/ara322.git
 cd ara322
-cabal build
+ghc --make -isrc -O2 app/Main.hs -o ara322
 ```
 
-Para rodar sem instalar, `cabal run ara322 -- <comando>` funciona do mesmo jeito.
+O CI compila do mesmo jeito, direto com o GHC — sem action de setup e sem cabal, porque o `cabal update` quebrava com erro de assinatura do `root.json` do Hackage. O arquivo `ara322.cabal` continua no projeto para quem já usa cabal com o índice local populado.
 
 ## 🚀 Uso
 
 ```bash
-cabal run ara322 -- --version   # ARA 322 1.0.0
-cabal run ara322 --             # relatório demo (padrão)
-cabal run ara322 -- demo        # o mesmo, explícito
-cabal run ara322 -- solve --modelo logistica --metodo rk4 --t1 5 --passo 0.1
-cabal run ara322 -- serve       # web em http://127.0.0.1:3220
-cabal run ara322 -- serve --port 8080
+./ara322 --version   # ARA 322 1.0.0
+./ara322             # relatório demo (padrão)
+./ara322 demo        # o mesmo, explícito
+./ara322 solve --modelo logistica --metodo rk4 --t1 5 --passo 0.1
+./ara322 serve       # web em http://127.0.0.1:3220
+./ara322 serve --port 8080
 ```
 
 ### Relatório demo
 
 ```bash
-$ cabal run ara322 -- demo
+$ ./ara322 demo
 ARA 322 — Equações Diferenciais Ordinárias (demo)
 Solvers de passo fixo: Euler, Heun, Runge-Kutta 4
 
@@ -131,7 +131,7 @@ Web: ara322 serve  (http://127.0.0.1:3220)
 ### Resolver um modelo
 
 ```bash
-$ cabal run ara322 -- solve --modelo logistica --metodo rk4 --t1 5 --passo 0.1
+$ ./ara322 solve --modelo logistica --metodo rk4 --t1 5 --passo 0.1
 ARA 322 — logistica (RK4, h = 0.1, t1 = 5)
 Modelo: Crescimento logistico: y' = y (1 - y), y(0) = 0.1
 Pontos: 51
@@ -154,7 +154,7 @@ Erro: 7.274513824651052e-8
 ## 🌐 Servidor web
 
 ```bash
-cabal run ara322 -- serve   # http://127.0.0.1:3220
+./ara322 serve   # http://127.0.0.1:3220
 ```
 
 A página tem um seletor de modelo, botões de método e mostra a curva em SVG e a solução em JSON:
@@ -198,9 +198,10 @@ CHANGELOG.md           histórico de versões
 ## ✅ Testes
 
 ```bash
-cabal test
-cabal build
-cabal run ara322 -- demo
+ghc --make -isrc -O2 test/Main.hs -o test-ara322
+./test-ara322
+ghc --make -isrc -O2 app/Main.hs -o ara322
+./ara322 demo
 ```
 
 A suíte cobre um passo de cada solver com valores conferidos à mão (Euler 0,9; Heun 0,905; RK4 0,9048375 no decaimento), a precisão do RK4 contra a exata nos cinco modelos com fórmula fechada, o erro do Euler mais de 100× o do RK4, a ordem de convergência (fator > 8 ao dividir o passo por 2), a conservação de energia do pêndulo, do invariante do Lotka-Volterra e de S + I + R no SIR, o equilíbrio do Lotka-Volterra, JSON, SVG e a API web rota a rota — incluindo 400, 404 e 405.

@@ -106,7 +106,7 @@ indexHtml = unlines
   , "GET /api/compare?modelo=decaimento</pre>"
   , "</section>"
   , "</main>"
-  , "<footer>ARA 322 · equações diferenciais em Haskell · rode local: cabal run ara322 -- serve</footer>"
+  , "<footer>ARA 322 · equações diferenciais em Haskell · rode local: ./ara322 serve</footer>"
   , "<script>"
   , "function modelo(){return document.getElementById('modelo').value;}"
   , "function metodo(){return document.getElementById('metodo').value;}"
