@@ -10,23 +10,29 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Haskell
-        uses: haskell/actions/setup@v2
-        with:
-          ghc-version: "9.4.7"
-          cabal-version: "3.8"
-
-      - name: Update package index
-        run: cabal update
+      # GHC direto do apt, sem action de setup e sem cabal. A action
+      # antiga (haskell/actions/setup@v2, sem manutenção desde 2023)
+      # instalava outro GHC/Cabal e o `cabal update` dela quebrava
+      # com "root.json does not have enough signatures" do Hackage.
+      # O projeto só precisa de base + network, e o Ubuntu 24.04 já
+      # traz GHC 9.4.7 com o pacote network pronto — compilar com o
+      # GHC direto não toca no Hackage e não precisa de índice.
+      - name: Instalar GHC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghc libghc-network-dev
+          ghc --version
 
       - name: Build
-        run: cabal build
+        run: ghc --make -isrc -O2 app/Main.hs -o ara322
 
       - name: Testes
-        run: cabal test
+        run: |
+          ghc --make -isrc -O2 test/Main.hs -o test-ara322
+          ./test-ara322
 
       - name: Smoke test (demo)
-        run: cabal run ara322 -- demo
+        run: ./ara322 demo
