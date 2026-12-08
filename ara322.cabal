@@ -1,0 +1,45 @@
+cabal-version:      2.4
+name:               ara322
+version:            1.0.0
+synopsis:           ARA 322 — agente de equações diferenciais ordinárias em Haskell
+description:
+  Agente de EDOs em Haskell puro: solvers de passo fixo (Euler, Heun,
+  Runge-Kutta 4), modelos clássicos (decaimento, logística, pêndulo,
+  Lotka-Volterra, SIR), comparação com soluções exatas e servidor web
+  local com gráficos SVG.
+license:            MIT
+author:             allyxzs
+maintainer:         allyxzs
+build-type:         Simple
+
+library
+  exposed-modules:
+    ODE.Types
+    ODE.Solvers
+    ODE.Models
+    ODE.Exact
+    ODE.Json
+    ODE.SVG
+    ODE.Web
+  hs-source-dirs:   src
+  build-depends:
+    base >=4.17 && <5,
+    network >=3.1
+  default-language: Haskell2010
+
+executable ara322
+  main-is:          Main.hs
+  hs-source-dirs:   app
+  build-depends:
+    base >=4.17 && <5,
+    ara322
+  default-language: Haskell2010
+
+test-suite test-ara322
+  type:             exitcode-stdio-1.0
+  main-is:          Main.hs
+  hs-source-dirs:   test
+  build-depends:
+    base >=4.17 && <5,
+    ara322
+  default-language: Haskell2010
