@@ -1,0 +1,5 @@
+dist-newstyle/
+dist/
+*.hi
+*.o
+.ghc.environment.*
